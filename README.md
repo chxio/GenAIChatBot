@@ -1,30 +1,33 @@
-# GenAIChatBot
-# Naveen Yogi
-#03 August 2023
+# GenAI restaurant ordering chatbot
 
-Generative AI chatbots are advanced chatbot systems that utilize deep learning techniques, particularly transformer-based models like GPT, to generate human-like responses. 
-They are trained on vast amounts of data and learn patterns to produce contextually relevant replies to user inputs. 
-These chatbots can engage in more natural and dynamic conversations, making them valuable for various applications such as customer support, language translation, 
-and creative writing. However, they require significant computational resources and data for training and may sometimes produce unpredictable or incorrect responses. 
-Despite their challenges, generative AI chatbots offer great potential for enhancing user interactions and understanding natural language.
+A conversational ordering assistant for an Indian restaurant, built in 2023 on OpenAI's Chat Completions API with a simple Panel web UI. It greets the customer, takes the order item by item (sizes and extras included), asks whether it is pickup or delivery, summarises the order and collects payment.
 
-^^^^ copied from ChatGPT
+## How it works
 
-6 components are there in GenAI chatbot
+The notebook [`Chatbot Indian restaurent.ipynb`](Chatbot%20Indian%20restaurent.ipynb) is built from a few pieces:
 
-1. System - it sets behavior of the chatbot (friendly, karen, rude)
-2. User - role that end user will get
-3. Assistant - role which chatmodel will try to mimic
-4. Context - Series of messages given before starting the chatbot and user conversation, you can give like - you are working in a pizza restaurent, serve all users wholeheartedly
-   except Mike, he does not order, he just waste time.
-5. Messages - can include earlier messages
-6. chatmodel and temprature - i used 3.5turbo, temprature 0.5 meaning assistant can give creative answers
+| Piece | Role |
+| --- | --- |
+| **System prompt** | Sets the bot's persona and rules, and holds the menu and prices as context |
+| **Message history** | Every user and assistant turn is appended and sent back each time, so the bot remembers the order |
+| **Roles** | `system` (behaviour), `user` (the customer) and `assistant` (the bot) |
+| **Model and temperature** | `gpt-3.5-turbo` at temperature 0, so answers about the menu and prices stay consistent |
+| **UI** | A [Panel](https://panel.holoviz.org/) chat widget in the notebook |
 
+## Product notes
 
-Libraries you need to install before running
-1. panels
-2. openai
+- **Prompt-as-spec**: the system prompt is the product requirement. Changing the menu, tone or upsell rules needs no code change.
+- **State lives in the context window**: fine for a demo, but a production version would store the order as structured data rather than trusting the transcript.
+- **Grounding**: the bot only knows the menu it is given, which limits invented items and prices.
 
-Most importantly, put your API key in the variable in 3rd line.
+## Run it
 
-Enjoy
+```sh
+pip install openai panel jupyter
+export OPENAI_API_KEY=...   # never commit your key
+jupyter notebook "Chatbot Indian restaurent.ipynb"
+```
+
+The notebook uses the pre-1.0 `openai` Python SDK (`openai.ChatCompletion`). With current SDK versions, pin `openai<1.0` or port the calls to `client.chat.completions.create`. Replace the key placeholder in the notebook with `os.environ["OPENAI_API_KEY"]`.
+
+**Tech:** Python, OpenAI API, Panel
